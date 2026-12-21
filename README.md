@@ -1,14 +1,27 @@
 # Cobblestead
 
-Your Pokémon pastures become a camp that grows with your adventure. For NeoForge 1.21.1 with Cobblemon 1.8.4 and Cobbleworkers 2.0.7. FTB Teams is optional.
+Your Pokémon pastures become a camp that grows with your adventure. For NeoForge 1.21.1.
 
-**Status: prototype (0.1.0).** The checklist is shown in chat; a proper screen comes later.
+**Status: prototype (0.1.0).**
+
+## Required mods
+
+Install Cobblestead and the required mods on both the server and every client. If a required mod is missing, the game stops at startup and names it.
+
+| Mod | Version | Needed? | Why |
+|---|---|---|---|
+| NeoForge | 21.1.219 or newer, for Minecraft 1.21.1 | **Required** | Mod loader |
+| [Cobblemon](https://modrinth.com/mod/cobblemon) | 1.8.x (tested with 1.8.4) | **Required** | Pokémon and Pastures. It needs Kotlin for Forge |
+| Cobbleworkers | 2.x (tested with 2.0.7) | **Required** | The jobs that camp levels unlock and improve |
+| FTB Teams | 2101.1.0 or newer (tested with 2101.1.12) | Optional | A party shares one camp. Without it, each player has their own |
+
+The built-in levels need nothing else. A modpack can also ask for advancements from any other mod, such as trainer wins from Radical Cobblemon Trainers. If that mod is missing, the requirement is skipped, so nobody gets stuck.
 
 ## How it works
 
 1. Craft a **Camp Hall** (3 `apricorn, lantern, apricorn` / `planks, barrel, planks` / `planks, planks, planks`) and place it at your base.
 2. Every Pasture within 64 blocks belongs to the camp.
-3. Right-click the hall to see what the next level needs: things to build around it, supplies, and optionally advancements.
+3. Right-click the hall to open its screen: what the next level needs (things to build around it, supplies, and optionally advancements) and what it brings. *Hand in supplies* takes what's needed from your inventory.
 4. Right-click with a supply in hand to deliver it, in as many trips as you like. Delivered items are used up.
 5. Once everything is ticked, right-click again to level up and unlock more jobs.
 
@@ -30,7 +43,7 @@ Looting jobs also find better things as the camp grows:
 | 4 | Type gems, rarely an evolution stone | Water Gems, Nautilus Shells, rarely a Water Stone | More fossils and iron, diamonds, tumblestone, weather rocks | Relic Coins, enchanted books, prismarine, special Balls, gems, gold, emeralds | 3 to 5 |
 | 5 | Strong held items, Ability Capsules, Rare Candies, more evolution stones | Rare scales, more Relic Coins | Even more fossils and diamonds, emeralds, Dragon Fangs | Better enchanted books, Dragon Scales, Prism Scales, Hearts of the Sea | 4 to 6 |
 
-- One hall per player, or per FTB Teams party. The level belongs to the team, not the block: pick the hall up and place it elsewhere, nothing is lost.
+- One hall per player, or per FTB Teams party. Any member's advancements count for the whole party, even while that member is offline. The level belongs to the team, not the block: pick the hall up and place it elsewhere, nothing is lost.
 - The hall's level is all that matters for loot: the same worker finds better things as the camp grows.
 - A level never goes down, even if you tear the buildings down.
 - Jobs a camp level doesn't mention are never locked, so jobs from other datapacks keep working.
@@ -82,4 +95,10 @@ The test script starts a throwaway server, runs the in-game tests in it and stop
 
 ## Licence
 
-GPL-3.0. Cobbleworkers is a separate mod by its own authors; Cobblestead changes its job list at runtime and ships none of its code.
+Cobblestead is open source under the [GNU GPL v3](LICENSE) (`GPL-3.0-only`), a copyleft licence. You may use, change and share it, and put it in any modpack. If you share a changed version, or a mod that includes our code, it must be open source under the same licence.
+
+Modpacks that only include the mod file don't have to change their own licence.
+
+Minecraft and some mods, such as FTB Teams, are not open source. An [extra permission](LICENSE-EXCEPTION.md) makes it clear that you may still share Cobblestead, or a changed version of it, to work with them. Code based on Cobblestead itself must stay under the GPL.
+
+Cobbleworkers is a separate mod by its own authors, under the MPL 2.0. Cobblestead ships none of its code, only changed copies of five of its job files (`data/cobbleworkers/jobs/`), which stay under the [MPL 2.0](https://www.mozilla.org/MPL/2.0/).

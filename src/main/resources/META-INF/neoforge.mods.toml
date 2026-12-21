@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
-license = "GPL-3.0-only"
+license = "GPL-3.0-only with an additional permission (LICENSE-EXCEPTION.md)"
 
 [[mods]]
 modId = "cobblestead"

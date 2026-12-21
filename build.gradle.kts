@@ -48,6 +48,10 @@ dependencies {
 }
 
 
+tasks.jar {
+    from("LICENSE", "LICENSE-EXCEPTION.md")
+}
+
 tasks.processResources {
     inputs.property("version", project.version)
 
