@@ -26,10 +26,23 @@ public final class Teams {
         return alone == null ? List.of() : List.of(alone);
     }
 
+    /** Everyone in the team, online or not. */
+    public static Collection<UUID> members(UUID team) {
+        if (FTB) {
+            Collection<UUID> members = Ftb.members(team);
+            if (!members.isEmpty()) return members;
+        }
+        return List.of(team);
+    }
+
     /** Kept apart so its classes only load when the mod is there. */
     private static final class Ftb {
         static UUID of(ServerPlayer player) {
             return FTBTeamsAPI.api().getManager().getTeamForPlayer(player).map(team -> team.getId()).orElse(player.getUUID());
+        }
+
+        static Collection<UUID> members(UUID team) {
+            return FTBTeamsAPI.api().getManager().getTeamByID(team).<Collection<UUID>>map(found -> found.getMembers()).orElse(List.of());
         }
 
         static Collection<ServerPlayer> online(UUID team) {

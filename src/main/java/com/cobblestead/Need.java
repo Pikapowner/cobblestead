@@ -3,15 +3,21 @@ package com.cobblestead;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** "16 of #cobblemon:berries": blocks to build near the hall, or items to deliver to it. */
@@ -40,6 +46,16 @@ public record Need(String target, int count, Map<String, String> properties, Opt
         return ResourceLocation.parse(isTag() ? target.substring(1) : target);
     }
 
+    /** Items that stand for a target in the screen: itself, or everything in its tag. */
+    public static List<ItemStack> icons(String target, boolean block) {
+        ResourceLocation id = ResourceLocation.parse(target.startsWith("#") ? target.substring(1) : target);
+        Stream<Item> items;
+        if (!target.startsWith("#")) items = Stream.of(block ? BuiltInRegistries.BLOCK.get(id).asItem() : BuiltInRegistries.ITEM.get(id));
+        else if (block) items = BuiltInRegistries.BLOCK.getTag(TagKey.create(Registries.BLOCK, id)).stream().flatMap(HolderSet::stream).map(b -> b.value().asItem());
+        else items = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id)).stream().flatMap(HolderSet::stream).map(Holder::value);
+        return items.filter(item -> item != Items.AIR).distinct().map(ItemStack::new).toList();
+    }
+
     public boolean matches(ItemStack stack) {
         return isTag() ? stack.is(TagKey.create(Registries.ITEM, id())) : stack.is(BuiltInRegistries.ITEM.get(id()));
     }
@@ -50,7 +66,9 @@ public record Need(String target, int count, Map<String, String> properties, Opt
             var property = state.getBlock().getStateDefinition().getProperty(wanted.getKey());
             if (property == null || !state.getValue(property).toString().equalsIgnoreCase(wanted.getValue())) return false;
         }
-        return true;
+        // A plant two blocks tall counts once
+        var half = state.getBlock().getStateDefinition().getProperty("half");
+        return half == null || properties.containsKey("half") || !state.getValue(half).toString().equalsIgnoreCase("upper");
     }
 
     public Component label() {

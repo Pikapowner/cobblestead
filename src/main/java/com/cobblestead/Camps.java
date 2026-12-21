@@ -1,14 +1,18 @@
 package com.cobblestead;
 
 import com.cobblestead.CampData.Camp;
+import com.cobblestead.HallView.Kind;
+import com.cobblestead.HallView.Line;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,16 +23,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What players do with a camp: place its hall, deliver supplies, read the checklist, level up. */
 public final class Camps {
-    /** One line of the checklist. */
-    public record Line(Component text, boolean done) {}
-
     /** The player's camp. A solo player who joined a party without a camp brings theirs along. */
     public static Camp of(ServerPlayer player) {
         CampData data = CampData.get(player.server);
@@ -98,6 +101,18 @@ public final class Camps {
         return taken;
     }
 
+    /** Hands in everything the player carries that the next level still needs. */
+    public static int deliverAll(ServerPlayer player, Camp camp) {
+        Inventory inventory = player.getInventory();
+        int taken = 0;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) taken += deliver(player.server, camp, inventory.getItem(slot));
+        if (taken > 0) {
+            inventory.setChanged();
+            player.serverLevel().playSound(null, camp.hall, SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.8f, 1.2f);
+        }
+        return taken;
+    }
+
     /** Everything the next level asks for, with progress. */
     public static List<Line> checklist(ServerLevel world, ServerPlayer player, Camp camp, CampLevel next) {
         List<Line> lines = new ArrayList<>();
@@ -109,25 +124,36 @@ public final class Camps {
                 continue;
             }
             Component name = milestone.name().orElseGet(() -> advancement.value().name().orElse(Component.literal(milestone.id().toString())));
-            boolean done = player.getAdvancements().getOrStartProgress(advancement).isDone();
-            for (ServerPlayer member : Teams.online(world.getServer(), camp.owner)) {
-                done |= member.getAdvancements().getOrStartProgress(advancement).isDone();
-            }
-            lines.add(new Line(name, done));
+            boolean done = isDone(player, advancement) || teamHas(world.getServer(), camp, advancement);
+            ItemStack icon = advancement.value().display().map(DisplayInfo::getIcon).orElse(ItemStack.EMPTY);
+            lines.add(new Line(Kind.MILESTONE, "", icon, name, done ? 1 : 0, 1));
         }
         int[] built = countBlocks(world, camp.hall, next.buildings());
         for (int i = 0; i < built.length; i++) {
             Need need = next.buildings().get(i);
-            lines.add(line("cobblestead.build", need, built[i]));
+            lines.add(line(Kind.BUILD, need, built[i]));
         }
         for (Need need : next.supplies()) {
-            lines.add(line("cobblestead.deliver", need, camp.delivered.getOrDefault(need.target(), 0)));
+            lines.add(line(Kind.DELIVER, need, camp.delivered.getOrDefault(need.target(), 0)));
         }
         return lines;
     }
 
-    private static Line line(String key, Need need, int have) {
-        return new Line(Component.translatable(key, need.label(), Math.min(have, need.count()), need.count()), have >= need.count());
+    private static boolean isDone(ServerPlayer player, AdvancementHolder advancement) {
+        return player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
+    /** Whether anyone in the team has the advancement, online or not. */
+    public static boolean teamHas(MinecraftServer server, Camp camp, AdvancementHolder advancement) {
+        for (UUID id : Teams.members(camp.owner)) {
+            ServerPlayer online = server.getPlayerList().getPlayer(id);
+            if (online != null ? isDone(online, advancement) : OfflineProgress.has(server, id, advancement.id())) return true;
+        }
+        return false;
+    }
+
+    private static Line line(Kind kind, Need need, int have) {
+        return new Line(kind, need.target(), ItemStack.EMPTY, need.label(), Math.min(have, need.count()), need.count());
     }
 
     /** Counts matching blocks in the camp. Runs only when someone uses the hall; unrelated sections are skipped. */
@@ -182,32 +208,24 @@ public final class Camps {
         for (int i : which) counts[i] += n;
     }
 
-    /** Shows the camp's state, or levels it up when nothing is missing. */
+    /** Levels the camp up when nothing is missing, then shows its state on the player's screen. */
     public static void visit(ServerPlayer player, Camp camp) {
         award(player.server, camp);
         ServerLevel world = player.serverLevel();
+        HallView view = view(world, player, camp);
+        if (view.next().isPresent() && view.next().get().ready()) {
+            levelUp(world, camp, CampLevels.get(camp.level + 1));
+            view = view(world, player, camp);
+        }
+        PacketDistributor.sendToPlayer(player, view);
+    }
+
+    public static HallView view(ServerLevel world, ServerPlayer player, Camp camp) {
         CampLevel current = CampLevels.get(camp.level), next = CampLevels.get(camp.level + 1);
-        List<Line> lines = next == null ? List.of() : checklist(world, player, camp, next);
-        if (next != null && lines.stream().allMatch(Line::done)) {
-            levelUp(world, camp, next);
-            return;
-        }
-        player.sendSystemMessage(Component.translatable("cobblestead.title", camp.level, current == null ? "" : current.name())
-            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        if (next == null) {
-            player.sendSystemMessage(Component.translatable("cobblestead.max").withStyle(ChatFormatting.GREEN));
-            return;
-        }
-        player.sendSystemMessage(Component.translatable("cobblestead.next", next.level(), next.name()));
-        for (Line line : lines) {
-            player.sendSystemMessage(Component.literal(line.done() ? " ✔ " : " ✘ ").append(line.text())
-                .withStyle(line.done() ? ChatFormatting.GREEN : ChatFormatting.RED));
-        }
-        if (!next.unlocks().isEmpty()) {
-            player.sendSystemMessage(Component.translatable("cobblestead.opens", JobGate.names(next.unlocks())).withStyle(ChatFormatting.AQUA));
-        }
-        next.improves().ifPresent(text -> player.sendSystemMessage(Component.translatable("cobblestead.improves", text).withStyle(ChatFormatting.AQUA)));
-        player.sendSystemMessage(Component.translatable("cobblestead.tip").withStyle(ChatFormatting.GRAY));
+        int last = CampLevels.all().stream().mapToInt(CampLevel::level).max().orElse(camp.level);
+        return new HallView(camp.hall, camp.level, current == null ? Component.empty() : current.name(), Math.max(last, camp.level),
+            Optional.ofNullable(next).map(goal -> new HallView.Goal(goal.level(), goal.name(), checklist(world, player, camp, goal),
+                goal.unlocks().isEmpty() ? Optional.empty() : Optional.of(JobGate.names(goal.unlocks())), goal.improves())));
     }
 
     private static void levelUp(ServerLevel world, Camp camp, CampLevel reached) {

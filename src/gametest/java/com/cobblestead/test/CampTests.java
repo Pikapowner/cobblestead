@@ -13,10 +13,15 @@ import com.cobblestead.CampLevel;
 import com.cobblestead.CampLevels;
 import com.cobblestead.Camps;
 import com.cobblestead.Cobblestead;
+import com.cobblestead.DeliverAll;
+import com.cobblestead.HallView;
 import com.cobblestead.Halls;
 import com.cobblestead.JobGate;
 import com.cobblestead.Need;
 import com.mojang.authlib.GameProfile;
+import dev.ftb.mods.ftbteams.data.PartyTeam;
+import dev.ftb.mods.ftbteams.data.TeamManagerImpl;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +34,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestRegistry;
 import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.Connection;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -73,6 +79,23 @@ public class CampTests {
         }
         var listed = CampLevels.all().stream().flatMap(l -> l.unlocks().stream()).toList();
         for (var job : JobRegistry.INSTANCE.all()) t.assertTrue(listed.contains(job.getId()), "job has a level: " + job.getId());
+        t.succeed();
+    }
+
+    /** "Crops" means Cobblemon's too, and a tall plant counts once. */
+    @GameTest(template = "floor", batch = "crops")
+    public static void everyCropCounts(GameTestHelper t) {
+        Need crops = CampLevels.get(2).buildings().get(1);
+        for (String id : List.of("minecraft:wheat", "minecraft:carrots", "cobblemon:revival_herb", "cobblemon:vivichoke_seeds", "cobblemon:medicinal_leek",
+            "cobblemon:red_mint", "cobblemon:hearty_grains", "cobblemon:mistleaf", "cobblemon:verdroot", "cobblemon:lucibell", "cobblemon:voltaconia")) {
+            for (BlockState state : block(id).getStateDefinition().getPossibleStates()) {
+                var half = block(id).getStateDefinition().getProperty("half");
+                boolean upper = half != null && state.getValue(half).toString().equalsIgnoreCase("upper");
+                t.assertTrue(crops.matches(state) != upper, id + " counts once: " + state);
+            }
+        }
+        t.assertTrue(!crops.matches(block("cobblemon:oran_berry").defaultBlockState()), "berries have their own line");
+        t.assertTrue(!crops.matches(Blocks.GRASS_BLOCK.defaultBlockState()), "grass doesn't count");
         t.succeed();
     }
 
@@ -127,6 +150,80 @@ public class CampTests {
         var saved = data.save(new net.minecraft.nbt.CompoundTag(), t.getLevel().registryAccess());
         t.assertTrue(saved.toString().contains("level:2"), "level is saved");
         camp.close();
+        t.succeed();
+    }
+
+    /** The screen's data survives the network, and its button only works for the owner, at the hall. */
+    @GameTest(template = "floor", batch = "screen")
+    public static void screenAndHandIn(GameTestHelper t) {
+        ServerPlayer player = player(t), stranger = player(t);
+        Camp camp = new Camp(t, player);
+        CampLevel two = CampLevels.get(2);
+        BlockPos hall = t.absolutePos(HALL);
+        var data = CampData.get(player.server).of(player.getUUID());
+        HallView view = Camps.view(t.getLevel(), player, data);
+        var goal = view.next().orElseThrow();
+        t.assertTrue(view.level() == 1 && view.lastLevel() == 5 && goal.level() == 2 && !goal.ready(), "shows level 1 of 5");
+        t.assertTrue(goal.lines().size() == two.advancements().size() + two.buildings().size() + two.supplies().size(), "one line per need");
+        for (var line : goal.lines()) {
+            if (line.kind() != HallView.Kind.MILESTONE) t.assertTrue(!Need.icons(line.target(), line.kind() == HallView.Kind.BUILD).isEmpty(), "icon for " + line.target());
+        }
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), t.getLevel().registryAccess());
+        HallView.CODEC.encode(buffer, view);
+        HallView back = HallView.CODEC.decode(buffer);
+        t.assertTrue(buffer.readableBytes() == 0 && back.hall().equals(hall) && back.next().orElseThrow().lines().size() == goal.lines().size()
+            && back.next().get().lines().getLast().text().equals(goal.lines().getLast().text()), "same after the network");
+
+        int need = two.supplies().getFirst().count();
+        for (ServerPlayer p : List.of(player, stranger)) {
+            p.getInventory().clearContent();
+            p.getInventory().setItem(20, stack("cobblemon:oran_berry", need + 3));
+            p.getInventory().setItem(21, new ItemStack(Items.DIRT, 5));
+            p.moveTo(hall.getX() + 1.5, hall.getY(), hall.getZ() + 0.5);
+        }
+        DeliverAll.handle(stranger, hall);
+        t.assertTrue(stranger.getInventory().getItem(20).getCount() == need + 3 && data.delivered.isEmpty(), "strangers can't hand in");
+        player.moveTo(hall.getX() + 30, hall.getY(), hall.getZ());
+        DeliverAll.handle(player, hall);
+        t.assertTrue(data.delivered.isEmpty(), "nor can the owner from far away");
+        player.moveTo(hall.getX() + 1.5, hall.getY(), hall.getZ() + 0.5);
+        DeliverAll.handle(player, hall);
+        t.assertTrue(player.getInventory().getItem(20).getCount() == 3 && player.getInventory().getItem(21).getCount() == 5, "takes only what's needed");
+        t.assertTrue(data.delivered.getOrDefault(two.supplies().getFirst().target(), 0) == need, "counts it");
+        camp.close();
+        t.succeed();
+    }
+
+    /** A real FTB party: one camp for all, and a member's win counts while they're offline, until they leave the party. */
+    @GameTest(template = "floor", batch = "party")
+    public static void partySharesProgress(GameTestHelper t) throws Exception {
+        ServerPlayer owner = player(t), friend = player(t);
+        var server = owner.server;
+        Camp camp = new Camp(t, owner);
+        UUID friendId = friend.getUUID();
+        var brock = server.getAdvancements().get(ResourceLocation.parse("rctmod:trainers/defeat_leader_brock"));
+        t.assertTrue(brock != null, "badge advancement exists");
+        var data = CampData.get(server).of(owner.getUUID());
+        t.assertTrue(!Camps.canManage(friend, data), "a friend is a stranger before the party");
+
+        PartyTeam party = TeamManagerImpl.INSTANCE.createParty(owner, "Testers");
+        party.invite(owner, List.of(friend.getGameProfile()));
+        party.join(friend);
+        t.assertTrue(Camps.of(owner) == data && data.owner.equals(party.getId()), "the owner's camp becomes the party's");
+        t.assertTrue(Camps.of(friend) == data && Camps.canManage(friend, data), "the friend shares it");
+        t.assertTrue(!Camps.teamHas(server, data, brock), "nobody beat Brock yet");
+
+        brock.value().criteria().keySet().forEach(c -> friend.getAdvancements().award(brock, c));
+        t.assertTrue(Camps.teamHas(server, data, brock), "a win counts while the friend is online");
+        server.getPlayerList().remove(friend);
+        t.assertTrue(server.getPlayerList().getPlayer(friendId) == null && !owner.getAdvancements().getOrStartProgress(brock).isDone(), "the friend left, the owner has no win");
+        t.assertTrue(Camps.teamHas(server, data, brock), "and still counts once they're offline");
+        if (!CampLevels.get(2).advancements().isEmpty()) {
+            t.assertTrue(Camps.view(t.getLevel(), owner, data).next().orElseThrow().lines().getFirst().done(), "the owner's screen ticks it");
+        }
+        party.leave(friendId);
+        t.assertTrue(!Camps.teamHas(server, data, brock), "it goes with them when they leave the party");
+        Camps.pickedUp(server, data);
         t.succeed();
     }
 

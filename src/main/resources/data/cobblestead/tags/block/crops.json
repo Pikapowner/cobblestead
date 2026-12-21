@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:crops",
+    "#cobblemon:crops",
+    "#cobblemon:terrain_plants",
+    "cobblemon:hearty_grains",
+    {
+      "id": "#cobbleworkers:crops",
+      "required": false
+    }
+  ]
+}

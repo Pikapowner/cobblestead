@@ -12,7 +12,7 @@
       }
     },
     {
-      "block": "#minecraft:crops",
+      "block": "#cobblestead:crops",
       "count": 32,
       "name": {
         "translate": "cobblestead.need.crops"

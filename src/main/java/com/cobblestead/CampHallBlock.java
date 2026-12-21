@@ -87,7 +87,7 @@ public final class CampHallBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player user, InteractionHand hand, BlockHitResult hit) {
-        // Anything that isn't a delivery falls through to useWithoutItem, which shows the checklist.
+        // Anything that isn't a delivery falls through to useWithoutItem, which opens the screen.
         if (hand != InteractionHand.MAIN_HAND || !(user instanceof ServerPlayer player)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         Camp camp = campFor(player, pos);
         if (camp == null || !Camps.canManage(player, camp)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

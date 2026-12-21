@@ -60,13 +60,17 @@ public final class Cobblestead {
         CONDITIONS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, CobblesteadConfig.SPEC);
         modBus.addListener(CobblesteadConfig::changed);
+        modBus.addListener(DeliverAll::register);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) event.accept(CAMP_HALL);
         });
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener(new CampLevels()));
         NeoForge.EVENT_BUS.addListener(CobblesteadCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Halls.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            Halls.clear();
+            OfflineProgress.clear();
+        });
         NeoForge.EVENT_BUS.addListener(this::onLogin);
         NeoForge.EVENT_BUS.addListener(this::onPastureUsed);
     }
