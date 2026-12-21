@@ -5,6 +5,7 @@
     "#cobblemon:crops",
     "#cobblemon:terrain_plants",
     "cobblemon:hearty_grains",
+    "cobblemon:pep_up_flower",
     {
       "id": "#cobbleworkers:crops",
       "required": false

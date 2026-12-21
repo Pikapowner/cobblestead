@@ -87,7 +87,7 @@ public class CampTests {
     public static void everyCropCounts(GameTestHelper t) {
         Need crops = CampLevels.get(2).buildings().get(1);
         for (String id : List.of("minecraft:wheat", "minecraft:carrots", "cobblemon:revival_herb", "cobblemon:vivichoke_seeds", "cobblemon:medicinal_leek",
-            "cobblemon:red_mint", "cobblemon:hearty_grains", "cobblemon:mistleaf", "cobblemon:verdroot", "cobblemon:lucibell", "cobblemon:voltaconia")) {
+            "cobblemon:red_mint", "cobblemon:hearty_grains", "cobblemon:pep_up_flower", "cobblemon:mistleaf", "cobblemon:verdroot", "cobblemon:lucibell", "cobblemon:voltaconia")) {
             for (BlockState state : block(id).getStateDefinition().getPossibleStates()) {
                 var half = block(id).getStateDefinition().getProperty("half");
                 boolean upper = half != null && state.getValue(half).toString().equalsIgnoreCase("upper");
