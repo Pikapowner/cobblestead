@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "cobblestead:camp_hall"
+    },
+    "title": {
+      "translate": "cobblestead.level.1"
+    },
+    "description": {
+      "translate": "cobblestead.advancement.1"
+    },
+    "background": "minecraft:textures/block/spruce_planks.png",
+    "frame": "task"
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

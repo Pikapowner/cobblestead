@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "cobblestead_gametest"
+version = "1.0"
+displayName = "Cobblestead tests"
+
+[[dependencies.cobblestead_gametest]]
+modId = "cobblestead"
+type = "required"
+versionRange = "[0.1.0,)"
+ordering = "AFTER"
+side = "BOTH"

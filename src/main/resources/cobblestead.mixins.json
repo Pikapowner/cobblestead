@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.cobblestead.mixin",
+  "plugin": "com.cobblestead.mixin.HookCheck",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PastureSystemMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

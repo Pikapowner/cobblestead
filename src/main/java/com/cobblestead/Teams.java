@@ -1,0 +1,41 @@
+package com.cobblestead;
+
+import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
+
+/** Who shares a camp: the FTB team when FTB Teams is installed, otherwise each player alone. */
+public final class Teams {
+    private static final boolean FTB = ModList.get().isLoaded("ftbteams");
+
+    /** The player's team id. For someone without a party it's their own id, with or without FTB Teams. */
+    public static UUID of(ServerPlayer player) {
+        return FTB ? Ftb.of(player) : player.getUUID();
+    }
+
+    public static Collection<ServerPlayer> online(MinecraftServer server, UUID team) {
+        if (FTB) {
+            Collection<ServerPlayer> members = Ftb.online(team);
+            if (!members.isEmpty()) return members;
+        }
+        ServerPlayer alone = server.getPlayerList().getPlayer(team);
+        return alone == null ? List.of() : List.of(alone);
+    }
+
+    /** Kept apart so its classes only load when the mod is there. */
+    private static final class Ftb {
+        static UUID of(ServerPlayer player) {
+            return FTBTeamsAPI.api().getManager().getTeamForPlayer(player).map(team -> team.getId()).orElse(player.getUUID());
+        }
+
+        static Collection<ServerPlayer> online(UUID team) {
+            return FTBTeamsAPI.api().getManager().getTeamByID(team).map(found -> found.getOnlineMembers()).orElse(List.of());
+        }
+    }
+
+    private Teams() {}
+}

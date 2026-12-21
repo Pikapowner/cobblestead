@@ -1,0 +1,62 @@
+{
+  "level": 3,
+  "name": {
+    "translate": "cobblestead.level.3"
+  },
+  "buildings": [
+    {
+      "block": "#cobblemon:apricorns",
+      "count": 24,
+      "name": {
+        "translate": "cobblestead.need.apricorns_growing"
+      }
+    },
+    {
+      "block": "#minecraft:beehives",
+      "count": 2,
+      "name": {
+        "translate": "cobblestead.need.hives"
+      }
+    },
+    {
+      "block": "minecraft:furnace",
+      "count": 2
+    },
+    {
+      "block": "cobblemon:healing_machine",
+      "count": 1
+    }
+  ],
+  "supplies": [
+    {
+      "item": "#cobblemon:apricorns",
+      "count": 128,
+      "name": {
+        "translate": "cobblestead.need.apricorns"
+      }
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 8
+    },
+    {
+      "item": "cobblemon:super_potion",
+      "count": 8
+    }
+  ],
+  "unlocks": [
+    "cobbleworkers:mint_harvester",
+    "cobbleworkers:tumblestone_harvester",
+    "cobbleworkers:sky_tumblestone_harvester",
+    "cobbleworkers:black_tumblestone_harvester",
+    "cobbleworkers:amethyst_harvester",
+    "cobbleworkers:archaeologist",
+    "cobbleworkers:fletcher",
+    "cobbleworkers:voltaconia_harvester",
+    "cobbleworkers:powder_snow_generator",
+    "cobbleworkers:rain_dancer"
+  ],
+  "improves": {
+    "translate": "cobblestead.improves.3"
+  }
+}

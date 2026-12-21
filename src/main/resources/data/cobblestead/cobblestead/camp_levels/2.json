@@ -1,0 +1,61 @@
+{
+  "level": 2,
+  "name": {
+    "translate": "cobblestead.level.2"
+  },
+  "buildings": [
+    {
+      "block": "#cobblemon:berries",
+      "count": 16,
+      "name": {
+        "translate": "cobblestead.need.berry_plants"
+      }
+    },
+    {
+      "block": "#minecraft:crops",
+      "count": 32,
+      "name": {
+        "translate": "cobblestead.need.crops"
+      }
+    },
+    {
+      "block": "#cobblemon:campfire_pots",
+      "count": 1,
+      "name": {
+        "translate": "cobblestead.need.pot"
+      }
+    }
+  ],
+  "supplies": [
+    {
+      "item": "#cobblemon:berries",
+      "count": 8,
+      "name": {
+        "translate": "cobblestead.need.berries"
+      }
+    },
+    {
+      "item": "#cobblemon:apricorns",
+      "count": 16,
+      "name": {
+        "translate": "cobblestead.need.apricorns"
+      }
+    },
+    {
+      "item": "cobblemon:potion",
+      "count": 4
+    }
+  ],
+  "unlocks": [
+    "cobbleworkers:apricorn_harvester",
+    "cobbleworkers:honey_collection",
+    "cobbleworkers:honey_generation",
+    "cobbleworkers:fishing_looter",
+    "cobbleworkers:fuel_generator",
+    "cobbleworkers:lava_generator",
+    "cobbleworkers:healer"
+  ],
+  "improves": {
+    "translate": "cobblestead.improves.2"
+  }
+}

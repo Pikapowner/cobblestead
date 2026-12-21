@@ -1,0 +1,20 @@
+{
+  "level": 1,
+  "name": {
+    "translate": "cobblestead.level.1"
+  },
+  "unlocks": [
+    "cobbleworkers:crops_harvester",
+    "cobbleworkers:bush_harvester",
+    "cobbleworkers:berry_harvester",
+    "cobbleworkers:hearty_grains_harvester",
+    "cobbleworkers:mistleaf_harvester",
+    "cobbleworkers:verdroot_harvester",
+    "cobbleworkers:lucibell_harvester",
+    "cobbleworkers:irrigator",
+    "cobbleworkers:water_generator",
+    "cobbleworkers:extinguisher",
+    "cobbleworkers:pickup_looter",
+    "cobbleworkers:item_gatherer"
+  ]
+}

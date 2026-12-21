@@ -1,0 +1,51 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "cobblestead"
+version = "${version}"
+displayName = "Cobblestead"
+authors = "Pikapowner"
+description = '''
+Build a camp for your working Pokemon. A Camp Hall levels up with your badges, buildings and
+supplies, and each level opens new Cobbleworkers jobs.
+'''
+
+[[mixins]]
+config = "cobblestead.mixins.json"
+
+[[dependencies.cobblestead]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cobblestead]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.219,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cobblestead]]
+modId = "cobblemon"
+type = "required"
+versionRange = "[1.8.0,1.9.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.cobblestead]]
+modId = "cobbleworkers"
+type = "required"
+versionRange = "[2.0.0,3.0.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.cobblestead]]
+modId = "ftbteams"
+type = "optional"
+versionRange = "[2101.1.0,)"
+ordering = "AFTER"
+side = "BOTH"

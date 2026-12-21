@@ -1,0 +1,57 @@
+{
+  "level": 4,
+  "name": {
+    "translate": "cobblestead.level.4"
+  },
+  "buildings": [
+    {
+      "block": "cobblemon:pasture",
+      "count": 2,
+      "name": {
+        "translate": "cobblestead.need.pastures"
+      },
+      "properties": {
+        "part": "bottom"
+      }
+    },
+    {
+      "block": "#cobblemon:mints",
+      "count": 12,
+      "name": {
+        "translate": "cobblestead.need.mints_growing"
+      }
+    },
+    {
+      "block": "minecraft:amethyst_block",
+      "count": 4
+    }
+  ],
+  "supplies": [
+    {
+      "item": "#cobblemon:mint_leaves",
+      "count": 32,
+      "name": {
+        "translate": "cobblestead.need.mint_leaves"
+      }
+    },
+    {
+      "item": "#cobblemon:tumblestones",
+      "count": 32,
+      "name": {
+        "translate": "cobblestead.need.tumblestones"
+      }
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 64
+    }
+  ],
+  "unlocks": [
+    "cobbleworkers:netherwart_harvester",
+    "cobbleworkers:dive_looter",
+    "cobbleworkers:brewing_stand_fuel_generator"
+  ],
+  "improves": {
+    "translate": "cobblestead.improves.4"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "cobbleworkers:honey_collection",
+  "cooldown": 0,
+  "cooldown_scope": "PER_ENTITY",
+  "requirements": {
+    "species": [
+      "combee",
+      "vespiquen"
+    ]
+  },
+  "components": [
+    {
+      "type": "cobbleworkers:navigation",
+      "target": {
+        "block": "#minecraft:beehives",
+        "properties": {
+          "honey_level": "max"
+        }
+      }
+    },
+    {
+      "type": "cobbleworkers:loot_generation",
+      "loot_tables": [
+        "cobblestead:honey"
+      ]
+    },
+    {
+      "type": "cobbleworkers:mutate_property",
+      "mutations": {
+        "honey_level": 0
+      }
+    }
+  ]
+}

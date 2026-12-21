@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblestead:block/camp_hall"
+    },
+    "facing=east": {
+      "model": "cobblestead:block/camp_hall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblestead:block/camp_hall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblestead:block/camp_hall",
+      "y": 270
+    }
+  }
+}

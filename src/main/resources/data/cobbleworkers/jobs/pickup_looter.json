@@ -1,0 +1,18 @@
+{
+  "id": "cobbleworkers:pickup_looter",
+  "cooldown": 210,
+  "cooldown_scope": "PER_ENTITY",
+  "requirements": {
+    "abilities": [
+      "pickup"
+    ]
+  },
+  "components": [
+    {
+      "type": "cobbleworkers:loot_generation",
+      "loot_tables": [
+        "cobblestead:pickup"
+      ]
+    }
+  ]
+}

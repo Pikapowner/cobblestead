@@ -1,0 +1,20 @@
+{
+  "parent": "cobblestead:camp/level_4",
+  "display": {
+    "icon": {
+      "id": "cobblestead:camp_hall"
+    },
+    "title": {
+      "translate": "cobblestead.level.5"
+    },
+    "description": {
+      "translate": "cobblestead.advancement.5"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

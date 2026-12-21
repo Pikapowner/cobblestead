@@ -1,0 +1,46 @@
+{
+  "level": 5,
+  "name": {
+    "translate": "cobblestead.level.5"
+  },
+  "buildings": [
+    {
+      "block": "cobblemon:pasture",
+      "count": 3,
+      "name": {
+        "translate": "cobblestead.need.pastures"
+      },
+      "properties": {
+        "part": "bottom"
+      }
+    },
+    {
+      "block": "minecraft:nether_wart",
+      "count": 24
+    },
+    {
+      "block": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "supplies": [
+    {
+      "item": "minecraft:nether_wart",
+      "count": 128
+    },
+    {
+      "item": "#cobblemon:berries",
+      "count": 256,
+      "name": {
+        "translate": "cobblestead.need.berries"
+      }
+    },
+    {
+      "item": "cobblemon:exp_candy_l",
+      "count": 8
+    }
+  ],
+  "improves": {
+    "translate": "cobblestead.improves.5"
+  }
+}

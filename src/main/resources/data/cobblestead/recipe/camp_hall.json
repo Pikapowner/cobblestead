@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ALA",
+    "PBP",
+    "PPP"
+  ],
+  "key": {
+    "A": {
+      "tag": "cobblemon:apricorns"
+    },
+    "L": {
+      "item": "minecraft:lantern"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "minecraft:barrel"
+    }
+  },
+  "result": {
+    "id": "cobblestead:camp_hall",
+    "count": 1
+  }
+}
