@@ -33,7 +33,7 @@ The built-in levels need nothing else. A modpack can also ask for advancements f
 | 4 Town | Nether wart, treasure diving, brewing fuel |
 | 5 City | None: the best finds for every looting job |
 
-Looting jobs also find better things as the camp grows:
+Looting jobs also find better things as the camp grows. New finds come on top of the earlier ones, which never get rarer:
 
 | Level | Pickup | Fishing | Dig site | Treasure diving | Honeycomb |
 |---|---|---|---|---|---|

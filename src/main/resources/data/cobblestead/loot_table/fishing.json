@@ -74,17 +74,26 @@
           "type": "minecraft:item",
           "name": "cobblemon:net_ball",
           "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 3
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:tropical_fish",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 5
         },
         {
           "type": "minecraft:item",
@@ -99,47 +108,38 @@
                 "max": 2
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:lure_ball",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:dive_ball",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:exp_candy_s",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 4
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.08
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:prismarine_crystals",
@@ -153,47 +153,38 @@
                 "max": 2
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:water_gem",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:nautilus_shell",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:water_stone",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 5
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "cobblemon:relic_coin",
@@ -207,120 +198,27 @@
                 "max": 5
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:water_stone",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:prism_scale",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:deep_sea_tooth",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:deep_sea_scale",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cod",
-          "weight": 15,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
-              }
-            }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cod",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
-              }
-            }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cod",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
-              }
-            }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         }
       ]
     }

@@ -147,72 +147,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "cobblemon:water_stone",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "cobblemon:dragon_scale",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "cobblemon:prism_scale",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "cobblemon:deep_sea_tooth",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "cobblemon:deep_sea_scale",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:heart_of_the_sea",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "name": "minecraft:book",
           "weight": 5,
           "functions": [
@@ -226,6 +160,51 @@
               "options": "#minecraft:on_random_loot"
             }
           ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 5
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobblemon:water_stone",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cobblemon:dragon_scale",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cobblemon:prism_scale",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cobblemon:deep_sea_tooth",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cobblemon:deep_sea_scale",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:heart_of_the_sea",
+          "weight": 1
         },
         {
           "type": "minecraft:item",
@@ -240,12 +219,6 @@
                 "max": 30
               },
               "options": "#minecraft:on_random_loot"
-            }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
             }
           ]
         }

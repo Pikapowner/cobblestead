@@ -395,6 +395,7 @@ public class CampTests {
                 t.assertTrue(tables.equals(List.of(List.of("cobblestead:" + looting.table))), looting.job + " uses our table: " + tables);
                 t.assertTrue(CampLevels.levelFor(job.getId()) == looting.opens, looting.job + " opens at " + CampLevels.levelFor(job.getId()));
                 var table = player.server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse("cobblestead:" + looting.table)));
+                Map<String, Integer> before = Map.of();
                 for (int level = looting.opens; level <= 5; level++) {
                     camp.set(level);
                     Map<String, Integer> found = new java.util.TreeMap<>();
@@ -406,6 +407,12 @@ public class CampTests {
                     for (var e : looting.first.entrySet()) {
                         t.assertTrue(found.containsKey(e.getKey()) == (level >= e.getValue()), looting.job + ", " + e.getKey() + " at level " + level + ": " + found);
                     }
+                    // A bigger camp never finds less of anything, give or take some luck
+                    for (var e : before.entrySet()) {
+                        int now = found.getOrDefault(e.getKey(), 0);
+                        t.assertTrue(now >= e.getValue() - 5 * Math.sqrt(8.0 * e.getValue()), looting.job + " finds less " + e.getKey() + " at level " + level + ": " + e.getValue() + " -> " + now);
+                    }
+                    before = found;
                     double perHour = (job.getCooldown() == 0 ? 1 : 3600.0 / job.getCooldown()) / 20_000;
                     Cobblestead.LOGGER.info("SPEED {} level {} {}: stones {}, fossils {}, coins {}, capsules {}, combs {}, iron {}, diamonds {}, fish {}, books {}", looting.job, level, job.getCooldown() == 0 ? "per run" : "per hour",
                         sum(found, "_stone", perHour), sum(found, "fossil", perHour), sum(found, "relic_coin", perHour), sum(found, "ability_capsule", perHour), sum(found, "honeycomb", perHour),

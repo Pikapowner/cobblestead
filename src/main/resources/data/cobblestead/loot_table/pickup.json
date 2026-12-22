@@ -59,7 +59,22 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 2
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.26
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "cobblemon:great_ball",
@@ -73,24 +88,12 @@
                 "max": 2
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 2
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:super_potion",
-          "weight": 10,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 2
-            }
-          ]
+          "weight": 10
         },
         {
           "type": "minecraft:item",
@@ -105,14 +108,23 @@
                 "max": 2
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 2
-            }
           ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 3
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.17
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "cobblemon:ultra_ball",
@@ -126,123 +138,87 @@
                 "max": 2
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:hyper_potion",
-          "weight": 8,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:revive",
-          "weight": 4,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 4
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:exp_candy_m",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 3
-            }
-          ]
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 4
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.07
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:loot_table",
           "value": "cobblemon:sets/any_type_gem",
-          "weight": 10,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 10
         },
         {
           "type": "minecraft:loot_table",
           "value": "cobblemon:sets/any_evo_stone",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 5
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.06
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:loot_table",
           "value": "cobblemon:sets/any_evo_stone",
-          "weight": 3,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 3
         },
         {
           "type": "minecraft:loot_table",
           "value": "cobblemon:sets/any_ancient_held_item",
-          "weight": 3,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:exp_candy_l",
-          "weight": 3,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:rare_candy",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:ability_capsule",
-          "weight": 2,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 2
         }
       ]
     }

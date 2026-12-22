@@ -134,7 +134,22 @@
           "type": "minecraft:loot_table",
           "value": "cobblestead:any_fossil",
           "weight": 5
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 4
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:raw_iron",
@@ -148,35 +163,17 @@
                 "max": 8
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
-          "weight": 3,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 3
         },
         {
           "type": "minecraft:loot_table",
           "value": "cobblestead:any_fossil",
-          "weight": 5,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 5
         },
         {
           "type": "minecraft:item",
@@ -191,47 +188,38 @@
                 "max": 3
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:smooth_rock",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:heat_rock",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:icy_rock",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 4
-            }
-          ]
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "cobblestead:camp_level",
+          "level": 5
         },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.19
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
@@ -244,12 +232,6 @@
                 "min": 1,
                 "max": 2
               }
-            }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
             }
           ]
         },
@@ -266,68 +248,32 @@
                 "max": 2
               }
             }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
           ]
         },
         {
           "type": "minecraft:loot_table",
           "value": "cobblestead:any_fossil",
-          "weight": 10,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 10
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:razor_claw",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:razor_fang",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:dragon_fang",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
           "name": "cobblemon:kings_rock",
-          "weight": 1,
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
-            }
-          ]
+          "weight": 1
         },
         {
           "type": "minecraft:item",
@@ -341,12 +287,6 @@
                 "min": 4,
                 "max": 8
               }
-            }
-          ],
-          "conditions": [
-            {
-              "condition": "cobblestead:camp_level",
-              "level": 5
             }
           ]
         }
