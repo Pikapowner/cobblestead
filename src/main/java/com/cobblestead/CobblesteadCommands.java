@@ -38,10 +38,7 @@ public final class CobblesteadCommands {
             return 0;
         }
         if (level > 0) {
-            camp.level = level;
-            camp.delivered.clear();
-            CampData.get(player.server).setDirty();
-            Camps.award(player.server, camp);
+            Camps.setLevel(player.server, camp, level);
         }
         source.sendSuccess(() -> Component.translatable("cobblestead.level_of", player.getDisplayName(), camp.level), true);
         return camp.level;

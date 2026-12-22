@@ -72,6 +72,7 @@ public final class Cobblestead {
             OfflineProgress.clear();
         });
         NeoForge.EVENT_BUS.addListener(this::onLogin);
+        Teams.onJoin(Camps::joined);
         NeoForge.EVENT_BUS.addListener(this::onPastureUsed);
     }
 

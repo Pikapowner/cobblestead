@@ -36,6 +36,11 @@ import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -224,6 +229,100 @@ public class CampTests {
         party.leave(friendId);
         t.assertTrue(!Camps.teamHas(server, data, brock), "it goes with them when they leave the party");
         Camps.pickedUp(server, data);
+        t.succeed();
+    }
+
+    /** A camp outlives its party: the founder gets the hall back, and everyone keeps the level. */
+    @GameTest(template = "floor", batch = "disband")
+    public static void levelOutlivesTheParty(GameTestHelper t) throws Exception {
+        ServerPlayer founder = player(t), friend = player(t);
+        var server = founder.server;
+        Camp camp = new Camp(t, founder);
+        PartyTeam party = TeamManagerImpl.INSTANCE.createParty(founder, "Disband");
+        party.invite(founder, List.of(friend.getGameProfile()));
+        party.join(friend);
+        var data = Camps.of(founder);
+        data.level = 4;
+        data.delivered.put("minecraft:nether_wart", 7);
+        Camps.award(server, data);
+
+        party.leave(friend.getUUID());
+        t.assertTrue(Camps.withHall(friend) == null, "someone who left has no hall");
+        var theirs = Camps.settle(friend, t.absolutePos(PASTURE));
+        t.assertTrue(theirs != data && theirs.level == 4 && theirs.delivered.isEmpty(), "their new camp starts at the level they reached, got " + theirs.level);
+        t.assertTrue(Camps.of(founder) == data && data.owner.equals(party.getId()), "the party keeps its camp");
+
+        party.leave(founder.getUUID());
+        t.assertTrue(Camps.of(founder) == data && data.owner.equals(founder.getUUID()), "the founder gets the camp back");
+        t.assertTrue(data.level == 4 && data.delivered.get("minecraft:nether_wart") == 7 && Camps.withHall(founder) == data, "with its level, supplies and hall");
+        t.assertTrue(CampData.get(server).all().stream().noneMatch(c -> c.owner.equals(party.getId())), "nothing stays behind");
+        Camps.pickedUp(server, theirs);
+        camp.close();
+        t.succeed();
+    }
+
+    /** Teaming up never costs a level, and newcomers get the camp's levels at once. */
+    @GameTest(template = "floor", batch = "teamup")
+    public static void teamingUpKeepsTheBestLevel(GameTestHelper t) throws Exception {
+        ServerPlayer low = player(t), high = player(t), late = player(t);
+        var server = low.server;
+        Camp camp = new Camp(t, low);
+        var own = Camps.settle(high, t.absolutePos(PASTURE));
+        own.level = 4;
+        Camps.award(server, own);
+
+        PartyTeam party = TeamManagerImpl.INSTANCE.createParty(low, "Teamup");
+        var shared = Camps.of(low);
+        party.invite(low, List.of(high.getGameProfile(), late.getGameProfile()));
+        party.join(high);
+        t.assertTrue(Camps.of(high) == shared && shared.level == 4, "the party's camp takes the best level, got " + shared.level);
+        t.assertTrue(has(low, 4), "and everyone gets it");
+        t.assertTrue(shared.isAt(t.getLevel(), t.absolutePos(HALL)), "the party's hall stays where it is");
+        party.join(late);
+        t.assertTrue(has(late, 1) && has(late, 4), "a newcomer gets the levels right away");
+        party.leave(high.getUUID());
+        t.assertTrue(Camps.of(high) == own && own.hall != null, "whoever leaves finds their own camp again");
+        Camps.pickedUp(server, own);
+        Camps.pickedUp(server, shared);
+        t.succeed();
+    }
+
+    /** The client takes the item before the server refuses the second hall, so the server must send it back. */
+    @GameTest(template = "floor", batch = "second")
+    public static void refusedHallComesBack(GameTestHelper t) {
+        ServerPlayer player = player(t);
+        Camp camp = new Camp(t, player);
+        BlockPos floor = new BlockPos(5, 1, 5), at = t.absolutePos(floor);
+        var channel = (EmbeddedChannel) player.connection.getConnection().channel();
+        channel.runPendingTasks();
+        // The server ignores a player who hasn't confirmed where they spawned
+        channel.outboundMessages().stream().filter(ClientboundPlayerPositionPacket.class::isInstance).map(ClientboundPlayerPositionPacket.class::cast).toList()
+            .forEach(spawn -> player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(spawn.getId())));
+        player.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 2.5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Cobblestead.CAMP_HALL.get()));
+        player.containerMenu.broadcastChanges();
+        channel.runPendingTasks();
+        channel.outboundMessages().clear();
+        player.connection.handleUseItemOn(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false), 1));
+        channel.runPendingTasks();
+        t.assertTrue(t.getBlockState(floor.above()).isAir() && player.getMainHandItem().getCount() == 1, "refused, and the item isn't used up");
+        t.assertTrue(channel.outboundMessages().stream().anyMatch(ClientboundSystemChatPacket.class::isInstance), "the player is told why");
+        t.assertTrue(channel.outboundMessages().stream().anyMatch(ClientboundContainerSetContentPacket.class::isInstance), "the inventory is sent again, got " + channel.outboundMessages().stream().map(m -> m.getClass().getName()).toList());
+        camp.close();
+        t.succeed();
+    }
+
+    /** An operator can lower a camp for good. */
+    @GameTest(template = "floor", batch = "lowered")
+    public static void operatorLowersALevel(GameTestHelper t) {
+        ServerPlayer player = player(t);
+        Camp camp = new Camp(t, player);
+        var server = player.server;
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "cobblestead level " + player.getGameProfile().getName() + " 4");
+        t.assertTrue(camp.level() == 4 && has(player, 4), "raised to 4");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "cobblestead level " + player.getGameProfile().getName() + " 2");
+        t.assertTrue(camp.level() == 2 && has(player, 2) && !has(player, 3) && !has(player, 4), "lowered to 2, with its advancements");
+        camp.close();
         t.succeed();
     }
 

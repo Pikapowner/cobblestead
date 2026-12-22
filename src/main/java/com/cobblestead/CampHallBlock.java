@@ -62,6 +62,8 @@ public final class CampHallBlock extends HorizontalDirectionalBlock {
             if (other != null) {
                 player.sendSystemMessage(Component.translatable("cobblestead.one_hall", other.hall.toShortString(), other.dimension.location().toString())
                     .withStyle(ChatFormatting.RED));
+                // The client already took the item out of the player's hand: show it again.
+                player.containerMenu.sendAllDataToRemote();
                 return null;
             }
         }

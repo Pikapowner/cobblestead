@@ -42,9 +42,10 @@ dependencies {
         exclude("net.neoforged.fancymodloader", "loader")
     }
 
-    // Not on a public Maven: copy both jars from a modpack into libs/ (see README).
+    // Not on a public Maven: copy these jars from a modpack into libs/ (see README).
     modCompileOnly(files("libs/cobbleworkers-neoforge-2.0.7-1.8.3.jar"))
     modCompileOnly(files("libs/ftb-teams-neoforge-2101.1.12.jar"))
+    modCompileOnly(files("libs/architectury-13.0.12-neoforge.jar")) // FTB Teams' events
 }
 
 

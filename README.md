@@ -44,6 +44,7 @@ Looting jobs also find better things as the camp grows:
 | 5 | Strong held items, Ability Capsules, Rare Candies, more evolution stones | Rare scales, more Relic Coins | Even more fossils and diamonds, emeralds, Dragon Fangs | Better enchanted books, Dragon Scales, Prism Scales, Hearts of the Sea | 4 to 6 |
 
 - One hall per player, or per FTB Teams party. Any member's advancements count for the whole party, even while that member is offline. The level belongs to the team, not the block: pick the hall up and place it elsewhere, nothing is lost.
+- Everyone in a party keeps the camp level they reached together: after leaving, their next hall starts at that level. When a party ends, its hall goes to the player who founded the camp. When players team up, the party's camp takes the highest level any of them reached.
 - The hall's level is all that matters for loot: the same worker finds better things as the camp grows.
 - A level never goes down, even if you tear the buildings down.
 - Jobs a camp level doesn't mention are never locked, so jobs from other datapacks keep working.
@@ -84,7 +85,7 @@ Loot tables can use the condition `{ "condition": "cobblestead:camp_level", "lev
 
 ## Building
 
-Two jars aren't on a public Maven. Copy them from a modpack into `libs/`: `cobbleworkers-neoforge-2.0.7-1.8.3.jar` and `ftb-teams-neoforge-2101.1.12.jar`. Then, with Java 21:
+Copy three jars from a modpack into `libs/`: `cobbleworkers-neoforge-2.0.7-1.8.3.jar`, `ftb-teams-neoforge-2101.1.12.jar` and `architectury-13.0.12-neoforge.jar`. Then, with Java 21:
 
 ```
 ./gradlew build gametestJar

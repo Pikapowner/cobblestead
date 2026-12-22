@@ -1,9 +1,11 @@
 package com.cobblestead;
 
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
+import dev.ftb.mods.ftbteams.api.event.TeamEvent;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
@@ -35,10 +37,30 @@ public final class Teams {
         return List.of(team);
     }
 
+    /** Whether a party still exists. Without FTB Teams there are none. */
+    static boolean exists(UUID party) {
+        return FTB && Ftb.exists(party);
+    }
+
+    /** Tells when a player joins a party. */
+    static void onJoin(Consumer<ServerPlayer> action) {
+        if (FTB) Ftb.onJoin(action);
+    }
+
     /** Kept apart so its classes only load when the mod is there. */
     private static final class Ftb {
         static UUID of(ServerPlayer player) {
             return FTBTeamsAPI.api().getManager().getTeamForPlayer(player).map(team -> team.getId()).orElse(player.getUUID());
+        }
+
+        static boolean exists(UUID team) {
+            return FTBTeamsAPI.api().getManager().getTeamByID(team).isPresent();
+        }
+
+        static void onJoin(Consumer<ServerPlayer> action) {
+            TeamEvent.PLAYER_JOINED_PARTY.register(event -> {
+                if (event.getPlayer() != null) action.accept(event.getPlayer());
+            });
         }
 
         static Collection<UUID> members(UUID team) {

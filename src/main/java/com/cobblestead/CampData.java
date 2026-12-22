@@ -64,7 +64,16 @@ public final class CampData extends SavedData {
         return camp;
     }
 
-    /** Hands a camp to another team, for a solo player who joins a party that has none. */
+    /** The best camp this player founded whose party no longer exists, or null. */
+    public Camp abandonedBy(UUID founder) {
+        Camp best = null;
+        for (Camp camp : camps.values()) {
+            if (camp.founder.equals(founder) && !camp.owner.equals(founder) && !Teams.exists(camp.owner) && (best == null || camp.level > best.level)) best = camp;
+        }
+        return best;
+    }
+
+    /** Hands a camp to another team: a solo player joins a party that has none, or a party ended. */
     public void transfer(Camp camp, UUID owner) {
         camps.remove(camp.owner);
         camp.owner = owner;

@@ -5,6 +5,7 @@ import com.cobblestead.HallView.Kind;
 import com.cobblestead.HallView.Line;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,19 +33,57 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What players do with a camp: place its hall, deliver supplies, read the checklist, level up. */
 public final class Camps {
-    /** The player's camp. A solo player who joined a party without a camp brings theirs along. */
+    /**
+     * The player's camp. A solo player who joined a party without a camp brings theirs along, and the founder of a
+     * camp whose party ended gets it back.
+     */
     public static Camp of(ServerPlayer player) {
         CampData data = CampData.get(player.server);
         UUID team = Teams.of(player);
         Camp camp = data.of(team);
-        if (camp == null && !team.equals(player.getUUID())) {
-            Camp own = data.of(player.getUUID());
-            if (own != null) {
-                data.transfer(own, team);
-                camp = own;
-            }
+        if (camp != null) return camp;
+        camp = data.of(player.getUUID());
+        if (camp == null) camp = data.abandonedBy(player.getUUID());
+        if (camp != null) {
+            data.transfer(camp, team);
+            raise(player.server, camp, Teams.members(team));
         }
         return camp;
+    }
+
+    /** Someone joined a party: its camp takes the highest level reached on either side, and they get the levels it has. */
+    static void joined(ServerPlayer player) {
+        Camp camp = of(player);
+        if (camp == null) return;
+        if (raise(player.server, camp, List.of(player.getUUID()))) {
+            CampLevel reached = CampLevels.get(camp.level);
+            if (reached != null) tell(player.server, camp, levelMessage(reached));
+        }
+        award(player.server, camp);
+    }
+
+    /** Players keep the levels they reached, whatever happens to their party: a camp is never below its members' best. */
+    private static boolean raise(MinecraftServer server, Camp camp, Collection<UUID> players) {
+        int best = players.stream().mapToInt(id -> reached(server, id)).max().orElse(0);
+        if (best <= camp.level) return false;
+        camp.level = best;
+        camp.delivered.clear();
+        CampData.get(server).setDirty();
+        return true;
+    }
+
+    /** The highest camp level a player has the advancement of, online or not; 0 if none. */
+    private static int reached(MinecraftServer server, UUID id) {
+        ServerPlayer online = server.getPlayerList().getPlayer(id);
+        for (int level = CampLevels.last(); level > 0; level--) {
+            AdvancementHolder advancement = advancement(server, level);
+            if (advancement != null && (online != null ? isDone(online, advancement) : OfflineProgress.has(server, id, advancement.id()))) return level;
+        }
+        return 0;
+    }
+
+    private static AdvancementHolder advancement(MinecraftServer server, int level) {
+        return server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(Cobblestead.MOD_ID, "camp/level_" + level));
     }
 
     public static boolean canManage(ServerPlayer player, Camp camp) {
@@ -67,7 +106,10 @@ public final class Camps {
     public static Camp settle(ServerPlayer player, BlockPos pos) {
         CampData data = CampData.get(player.server);
         Camp camp = of(player);
-        if (camp == null) camp = data.create(Teams.of(player), player.getUUID());
+        if (camp == null) {
+            camp = data.create(Teams.of(player), player.getUUID());
+            raise(player.server, camp, Teams.members(camp.owner));
+        }
         camp.hall = pos.immutable();
         camp.dimension = player.serverLevel().dimension();
         data.setDirty();
@@ -222,8 +264,7 @@ public final class Camps {
 
     public static HallView view(ServerLevel world, ServerPlayer player, Camp camp) {
         CampLevel current = CampLevels.get(camp.level), next = CampLevels.get(camp.level + 1);
-        int last = CampLevels.all().stream().mapToInt(CampLevel::level).max().orElse(camp.level);
-        return new HallView(camp.hall, camp.level, current == null ? Component.empty() : current.name(), Math.max(last, camp.level),
+        return new HallView(camp.hall, camp.level, current == null ? Component.empty() : current.name(), Math.max(CampLevels.last(), camp.level),
             Optional.ofNullable(next).map(goal -> new HallView.Goal(goal.level(), goal.name(), checklist(world, player, camp, goal),
                 goal.unlocks().isEmpty() ? Optional.empty() : Optional.of(JobGate.names(goal.unlocks())), goal.improves())));
     }
@@ -232,18 +273,24 @@ public final class Camps {
         camp.level = reached.level();
         camp.delivered.clear();
         CampData.get(world.getServer()).setDirty();
-        for (ServerPlayer member : Teams.online(world.getServer(), camp.owner)) {
-            member.sendSystemMessage(Component.translatable("cobblestead.levelup", reached.level(), reached.name())
-                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-            if (!reached.unlocks().isEmpty()) {
-                member.sendSystemMessage(Component.translatable("cobblestead.unlocked", JobGate.names(reached.unlocks())).withStyle(ChatFormatting.AQUA));
-            }
-            reached.improves().ifPresent(text -> member.sendSystemMessage(Component.translatable("cobblestead.improved", text).withStyle(ChatFormatting.AQUA)));
+        MinecraftServer server = world.getServer();
+        tell(server, camp, levelMessage(reached));
+        if (!reached.unlocks().isEmpty()) {
+            tell(server, camp, Component.translatable("cobblestead.unlocked", JobGate.names(reached.unlocks())).withStyle(ChatFormatting.AQUA));
         }
+        reached.improves().ifPresent(text -> tell(server, camp, Component.translatable("cobblestead.improved", text).withStyle(ChatFormatting.AQUA)));
         BlockPos hall = camp.hall;
         world.playSound(null, hall, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.7f, 1f);
         world.sendParticles(ParticleTypes.HAPPY_VILLAGER, hall.getX() + 0.5, hall.getY() + 1.2, hall.getZ() + 0.5, 40, 0.8, 0.6, 0.8, 0);
         award(world.getServer(), camp);
+    }
+
+    private static Component levelMessage(CampLevel reached) {
+        return Component.translatable("cobblestead.levelup", reached.level(), reached.name()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+    }
+
+    private static void tell(MinecraftServer server, Camp camp, Component text) {
+        for (ServerPlayer member : Teams.online(server, camp.owner)) member.sendSystemMessage(text);
     }
 
     public static void award(MinecraftServer server, Camp camp) {
@@ -253,13 +300,33 @@ public final class Camps {
     /** Gives the advancement of every level reached. Quests check these. */
     public static void award(ServerPlayer player, Camp camp) {
         for (int level = 1; level <= camp.level; level++) {
-            AdvancementHolder advancement = player.server.getAdvancements()
-                .get(ResourceLocation.fromNamespaceAndPath(Cobblestead.MOD_ID, "camp/level_" + level));
+            AdvancementHolder advancement = advancement(player.server, level);
             if (advancement == null) continue;
             for (String criterion : player.getAdvancements().getOrStartProgress(advancement).getRemainingCriteria()) {
                 player.getAdvancements().award(advancement, criterion);
             }
         }
+    }
+
+    /** An operator set the level: online members lose the advancements above it, or their next camp would start there. */
+    static void setLevel(MinecraftServer server, Camp camp, int level) {
+        camp.level = level;
+        camp.delivered.clear();
+        CampData.get(server).setDirty();
+        for (ServerPlayer member : Teams.online(server, camp.owner)) {
+            for (int above = level + 1; above <= CampLevels.last(); above++) {
+                AdvancementHolder advancement = advancement(server, above);
+                if (advancement == null) continue;
+                for (String criterion : completed(member, advancement)) member.getAdvancements().revoke(advancement, criterion);
+            }
+            award(member, camp);
+        }
+    }
+
+    private static List<String> completed(ServerPlayer player, AdvancementHolder advancement) {
+        List<String> done = new ArrayList<>();
+        player.getAdvancements().getOrStartProgress(advancement).getCompletedCriteria().forEach(done::add);
+        return done;
     }
 
     private Camps() {}
